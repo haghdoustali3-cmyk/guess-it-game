@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10172a">
+<title>GUESS IT! — Quick Brain Challenge</title>
+<style>
+:root{--bg:#10172a;--panel:#1b2540;--panel2:#243252;--ink:#f7f8ff;--muted:#aeb9d2;--a:#7c5cff;--b:#27d6b1;--bad:#ff6b82}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 10%,#29365d 0,transparent 34%),radial-gradient(circle at 90% 90%,#253b54 0,transparent 30%),var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif;display:grid;place-items:center;padding:18px}
+.app{width:min(100%,620px)}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}.logo{font-weight:1000;font-size:25px;letter-spacing:1px}.logo span{color:var(--b)}.pill{background:#ffffff12;border:1px solid #ffffff20;border-radius:999px;padding:8px 12px;color:var(--muted);font-size:13px}
+.card{background:linear-gradient(160deg,#202c4aee,#17213aee);border:1px solid #ffffff20;border-radius:26px;padding:clamp(20px,5vw,34px);box-shadow:0 24px 80px #0006}
+.topline{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:13px}.progress{height:8px;background:#ffffff16;border-radius:20px;margin:12px 0 24px;overflow:hidden}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--a),var(--b));transition:width .25s}
+.tag{display:inline-block;background:#7c5cff25;color:#c7bcff;border:1px solid #7c5cff55;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:700}
+h1{font-size:clamp(28px,6vw,42px);line-height:1.08;margin:15px 0 10px}.sub{color:var(--muted);line-height:1.55;margin:0 0 22px}.prompt{font-size:clamp(21px,4.5vw,28px);font-weight:800;line-height:1.35;margin:22px 0;text-align:center}.emoji{font-size:68px;text-align:center;margin:14px 0 4px;filter:drop-shadow(0 8px 14px #0004)}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:11px}.answer{border:1px solid #ffffff24;background:#ffffff0b;color:var(--ink);padding:15px 12px;border-radius:15px;font-size:15px;font-weight:700;cursor:pointer;transition:.15s}.answer:hover{background:#7c5cff35;border-color:#9c89ff;transform:translateY(-1px)}.answer:disabled{cursor:default;transform:none}.answer.correct{background:#27d6b126;border-color:var(--b)}.answer.wrong{background:#ff6b8222;border-color:var(--bad)}
+.feedback{min-height:28px;text-align:center;margin:15px 0 5px;font-weight:700}.feedback.good{color:var(--b)}.feedback.no{color:#ff9aaa}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:18px}.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{background:#ffffff0b;border:1px solid #ffffff16;border-radius:13px;padding:9px 12px;font-size:13px;color:var(--muted)}.stat b{color:var(--ink);font-size:16px;margin-left:4px}
+button.primary{border:0;border-radius:14px;background:linear-gradient(100deg,var(--a),#5c8cff);color:white;padding:13px 20px;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 8px 24px #604bce44}button.primary:disabled{opacity:.45;cursor:default}
+.center{text-align:center}.hidden{display:none!important}.bigscore{font-size:58px;font-weight:1000;color:var(--b);margin:10px}.small{font-size:13px;color:var(--muted)}footer{text-align:center;color:#8390ad;font-size:12px;margin:16px 0}
+@media(max-width:430px){.answers{grid-template-columns:1fr}.row{align-items:stretch;flex-direction:column}.row button{width:100%}.emoji{font-size:58px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header><div class="logo">GUESS<span>IT!</span></div><div class="pill">⚡ Quick Brain Challenge</div></header>
+<section class="card" id="start">
+  <div class="tag">30 QUICK QUESTIONS</div>
+  <h1>Think fast.<br>Guess smart.</h1>
+  <p class="sub">A quick-fire picture-free quiz of everyday objects, nature, science and clever clues. You have 15 seconds for each question. How high can you score?</p>
+  <div class="stats"><div class="stat">⏱ <b>15s</b> per question</div><div class="stat">🧠 <b>30</b> rounds</div><div class="stat">🌍 <b>English</b></div></div>
+  <div style="margin-top:24px"><button class="primary" id="startBtn">PLAY NOW →</button></div>
+</section>
+<section class="card hidden" id="game">
+  <div class="topline"><span id="round">QUESTION 1 / 30</span><span>⏱ <b id="timer">15</b>s</span></div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div class="tag" id="category">EVERYDAY</div>
+  <div class="emoji" id="emoji">🔎</div>
+  <div class="prompt" id="question"></div>
+  <div class="answers" id="answers"></div>
+  <div class="feedback" id="feedback" aria-live="polite"></div>
+  <div class="row"><div class="stats"><div class="stat">⭐ Score <b id="score">0</b></div><div class="stat">🔥 Streak <b id="streak">0</b></div></div><button class="primary" id="nextBtn" disabled> NEXT → </button></div>
+</section>
+<section class="card hidden center" id="end">
+  <div class="tag">CHALLENGE COMPLETE</div><h1>Nice playing!</h1>
+  <div class="bigscore" id="finalScore">0</div><div class="sub">points earned</div>
+  <div class="stats" style="justify-content:center"><div class="stat">✅ Correct <b id="correctCount">0</b>/30</div><div class="stat">🏆 Best <b id="bestScore">0</b></div></div>
+  <p class="sub" style="margin-top:22px">Can you beat your best score? Share the challenge with a friend and compare results.</p>
+  <button class="primary" id="againBtn">PLAY AGAIN ↻</button>
+</section>
+<footer>GUESS IT! · A tiny game made for curious minds</footer>
+</main>
+<script>
+const questions = [
+["EVERYDAY","🕯️","I get shorter as I get older. What am I?",["A candle","A pencil","A ruler","A shadow"],0],
+["NATURE","🐙","How many hearts does an octopus have?",["One","Two","Three","Four"],2],
+["SCIENCE","🧊","At what temperature does water freeze in Celsius?",["0°C","10°C","32°C","100°C"],0],
+["EVERYDAY","🧼","What gets wetter the more it dries?",["A sponge","A towel","A cloud","A river"],1],
+["NATURE","🦒","Which animal has the longest neck?",["Elephant","Giraffe","Camel","Ostrich"],1],
+["WORDPLAY","🗺️","What has cities but no houses, forests but no trees, and rivers but no water?",["A painting","A map","A book","A dream"],1],
+["SCIENCE","🌙","Which object naturally orbits Earth?",["Mars","The Sun","The Moon","Venus"],2],
+["EVERYDAY","⌨️","What has keys but cannot open locks?",["A keyboard","A keychain","A door","A map"],0],
+["NATURE","🐧","Where do penguins naturally live?",["Only the Arctic","Mostly the Southern Hemisphere","Only deserts","Only forests"],1],
+["SCIENCE","🪐","Which planet is famous for its rings?",["Mercury","Earth","Saturn","Mars"],2],
+["WORDPLAY","🕳️","The more you take, the more you leave behind. What are they?",["Photos","Footsteps","Coins","Breaths"],1],
+["EVERYDAY","📅","How many months have 28 days?",["One","Two","Six","All twelve"],3],
+["NATURE","🦋","What does a caterpillar become?",["A beetle","A butterfly or moth","A spider","A bee"],1],
+["SCIENCE","💡","What travels faster?",["Sound","Light","Wind","A bicycle"],1],
+["EVERYDAY","🧽","What household item is full of holes but still holds water?",["A sponge","A sieve","A net","A basket"],0],
+["NATURE","🐬","Dolphins are which type of animal?",["Fish","Reptiles","Mammals","Amphibians"],2],
+["WORDPLAY","📖","What begins with T, ends with T, and has T inside?",["A tent","A teapot","A ticket","A toast"],1],
+["SCIENCE","🧲","Which material is strongly attracted to a simple magnet?",["Wood","Plastic","Iron","Glass"],2],
+["EVERYDAY","🪞","I show you yourself but I cannot speak. What am I?",["A camera","A mirror","A window","A phone"],1],
+["NATURE","🌵","Which plant is well adapted to dry deserts?",["Water lily","Cactus","Fern","Moss"],1],
+["SCIENCE","🌈","How many colors are traditionally named in a rainbow?",["Five","Six","Seven","Eight"],2],
+["WORDPLAY","📦","What can travel around the world while staying in one corner?",["A stamp","A suitcase","A compass","A postcard"],0],
+["EVERYDAY","🕰️","How many times do the hands of a clock overlap in 12 hours?",["10","11","12","24"],1],
+["NATURE","🦇","What helps bats navigate in the dark?",["Echolocation","Magnetism only","Their whiskers","Infrared eyes"],0],
+["SCIENCE","⚡","What is the chemical symbol for gold?",["Go","Gd","Au","Ag"],2],
+["WORDPLAY","🥚","What has to be broken before you can use it?",["A promise","An egg","A rule","A record"],1],
+["EVERYDAY","🧊","Which shape has six equal square faces?",["A sphere","A cone","A cube","A pyramid"],2],
+["NATURE","🐝","What do bees collect from flowers to make honey?",["Nectar","Sand","Dew only","Tree bark"],0],
+["SCIENCE","🌡️","Which instrument measures temperature?",["Barometer","Thermometer","Speedometer","Compass"],1],
+["WORDPLAY","🔤","Which letter comes next: A, C, E, G, ...?",["H","I","J","K"],1]
+];
+let order=[],index=0,score=0,streak=0,correct=0,timeLeft=15,tick=null,locked=false;
+const $=id=>document.getElementById(id);
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function show(id){["start","game","end"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function startGame(){order=shuffle(questions);index=0;score=0;streak=0;correct=0;show("game");loadQuestion()}
+function loadQuestion(){
+ clearInterval(tick);locked=false;timeLeft=15;
+ const q=order[index];$("round").textContent=`QUESTION ${index+1} / 30`;$("timer").textContent=timeLeft;
+ $("bar").style.width=`${index/30*100}%`;$("category").textContent=q[0];$("emoji").textContent=q[1];$("question").textContent=q[2];
+ $("score").textContent=score;$("streak").textContent=streak;$("feedback").textContent="";$("feedback").className="feedback";
+ $("nextBtn").disabled=true;$("nextBtn").textContent=index===29?"SEE RESULTS →":"NEXT →";
+ const answers=shuffle(q[3].map((v,i)=>({v,correct:i===q[4]})));
+ $("answers").innerHTML="";
+ answers.forEach(a=>{const b=document.createElement("button");b.className="answer";b.textContent=a.v;b.addEventListener("click",()=>choose(b,a.correct,q[3][q[4]]));$("answers").appendChild(b)});
+ tick=setInterval(()=>{timeLeft--;$("timer").textContent=timeLeft;if(timeLeft<=0)choose(null,false,q[3][q[4]],true)},1000);
+}
+function choose(button,isCorrect,right,timeout=false){
+ if(locked)return;locked=true;clearInterval(tick);
+ [...$("answers").children].forEach(b=>{b.disabled=true;if(b.textContent===right)b.classList.add("correct")});
+ if(isCorrect){score+=100+timeLeft*5;streak++;correct++;$("feedback").textContent="Correct! Great thinking. +"+(100+timeLeft*5);$("feedback").className="feedback good";if(button)button.classList.add("correct")}
+ else{streak=0;$("feedback").textContent=timeout?"Time's up! Answer: "+right:"Not quite! The answer is "+right;$("feedback").className="feedback no";if(button)button.classList.add("wrong")}
+ $("score").textContent=score;$("streak").textContent=streak;$("nextBtn").disabled=false;
+}
+function next(){if(!locked)return;if(index<29){index++;loadQuestion()}else finish()}
+function finish(){clearInterval(tick);const best=Math.max(score,Number(localStorage.getItem("guessitBest")||0));localStorage.setItem("guessitBest",best);$("finalScore").textContent=score;$("correctCount").textContent=correct;$("bestScore").textContent=best;show("end")}
+$("startBtn").onclick=startGame;$("nextBtn").onclick=next;$("againBtn").onclick=startGame;
+</script>
+</body></html>
